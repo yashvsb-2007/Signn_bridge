@@ -74,6 +74,29 @@ Open `http://localhost:5173`. Vite proxies `/api` requests automatically to `htt
 
 ---
 
+## Deploying (Vercel Frontend + Render Backend)
+
+This repository includes ready-to-use configs for **Vercel** (`frontend/vercel.json`) and **Render Docker** (`render.yaml`, `backend/Dockerfile`).
+
+### 1. Deploy Backend on Render (Docker)
+
+1. Go to [Render Dashboard → New Blueprint](https://render.com/deploy?repo=https://github.com/yashvsb-2007/Signn_bridge) and select `yashvsb-2007/Signn_bridge`.
+2. Render automatically reads `render.yaml` and builds `backend/Dockerfile` (`signbridge-api`) with a generated `SECRET_KEY` and `/api/health` health check.
+3. After it deploys, copy your backend URL (e.g., `https://signbridge-api.onrender.com`).
+
+> **Note:** Render's free tier filesystem is ephemeral, so SQLite data (`users`, `translation_history`, `landmark_samples`) resets on redeploy/restart. Attach a persistent disk or switch `DATABASE_URL` to PostgreSQL for permanent production storage.
+
+### 2. Deploy Frontend on Vercel
+
+1. Go to [Vercel → New Project](https://vercel.com/new) and import `yashvsb-2007/Signn_bridge`.
+2. Set **Root Directory** to `frontend`. (Framework Preset: **Vite**, Build Command: `npm run build`, Output Directory: `dist` — auto-configured via `frontend/vercel.json`.)
+3. Add Environment Variable:
+   - `VITE_API_BASE_URL` = `https://your-render-backend-url.onrender.com` (no trailing slash)
+4. Click **Deploy** and copy your Vercel URL (e.g., `https://signn-bridge.vercel.app`).
+5. Back in Render → `signbridge-api` → **Environment**, set `ALLOWED_ORIGINS` to your Vercel URL (e.g., `https://signn-bridge.vercel.app`). Preview URLs (`https://*.vercel.app`) are already allowed via `ALLOWED_ORIGIN_REGEX`.
+
+---
+
 ## Expanding the Real AI Model
 
 1. Open **Live Translator** and start your webcam.

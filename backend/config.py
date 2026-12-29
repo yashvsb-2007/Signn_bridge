@@ -22,6 +22,7 @@ class Settings(BaseSettings):
 
     database_url: str = f"sqlite:///{(BASE_DIR / 'signbridge.db').as_posix()}"
     allowed_origins: str = "http://localhost:5173,http://127.0.0.1:5173,http://localhost:3000"
+    allowed_origin_regex: str = ""
 
     model_path: str = str(BASE_DIR / "ai" / "models" / "isl_classifier.keras")
     fallback_model_path: str = str(BASE_DIR / "ai" / "models" / "isl_classifier.npz")
@@ -31,7 +32,7 @@ class Settings(BaseSettings):
 
     @property
     def cors_origins(self) -> List[str]:
-        return [o.strip() for o in self.allowed_origins.split(",") if o.strip()]
+        return [o.strip().rstrip("/") for o in self.allowed_origins.split(",") if o.strip()]
 
 
 @lru_cache
